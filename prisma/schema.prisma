@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+
+  category Category   @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  // punya banyak komen
+  comments Comment[]
+}
+
+model Category {
+  id  Int      @id @default(autoincrement())
+  name String
+
+  // 1 kategori punya banyak post
+  posts Post[]
+}
+
+model Comment{
+  id        Int      @id @default(autoincrement())
+  content String
+
+  post Post @relation(fields: [postId], references: [id])
+  postId Int
+}
