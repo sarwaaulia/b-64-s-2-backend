@@ -5,6 +5,7 @@ const JWT_SECRET = process.env.JWT_SECRET as string;
 export interface userPayload {
 	id: number;
 	role: string;
+	profile: string
 }
 
 // kirim token lalu di cek tokennya ini bener/ga?
