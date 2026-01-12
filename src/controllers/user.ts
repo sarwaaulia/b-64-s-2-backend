@@ -19,19 +19,38 @@ export const handleRegister = async (req: Request, res: Response) => {
 	}
 };
 
-export const handleLogin = async (req: Request, res: Response) => {
-	try {
-		const { error } = loginSchema.validate(req.body);
-		if (error) {
-			res.status(400).json({ message: error.message });
-			return;
-		}
-		console.log(req.body);
-		const { email, password } = req.body;
+interface UserData {
+    id: number;
+    email: string;
+    role: string;
+}
 
-		const user = await loginUser(email, password);
-		res.json({ message: `login success`, ...user });
-	} catch (error: any) {
-		res.status(401).json({ message: error.message });
-	}
+export const handleLogin = async (req: Request, res: Response) => {
+    try {
+        const { email, password } = req.body; 
+
+        const rawUser = await loginUser(email, password);
+        
+        if (!rawUser) {
+            return res.status(401).json({ message: "wrong credential" });
+        }
+
+        // Simpan ke session
+        req.session.userId = rawUser.id;
+        req.session.role = rawUser.role;
+
+        req.session.save((err) => {
+            if (err) return res.status(500).json({ message: "failed" });
+
+            const { password: _, ...safeUserData } = rawUser as any; 
+            
+            return res.json({ 
+                message: "Login success", 
+                user: safeUserData 
+            });
+        });
+
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
 };

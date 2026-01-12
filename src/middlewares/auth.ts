@@ -1,21 +1,19 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyToken } from "../utils/jwt";
 
-export function authenticate(req: Request, res:Response, next: NextFunction){
-    const token = req.headers.authorization?.split(" ")[1];
-    if(!token) {
-        res.status(401).json({message: `unauthorized`})
-        return;
-    }
+declare module "express-session" {
+  interface SessionData {
+    userId: number;
+    role: string;
+  }
+}
 
-    try {
-        const decoded = verifyToken(token);
-        (req as any).user = decoded as any;
-        next()
-    } catch (error) {
-        res.status(401).json({message: `invalid token`})
-        return;
-    }
+export function authenticate(req: Request, res:Response, next: NextFunction){
+if (req.session && req.session.userId) {
+    next()
+  } else {
+    res.status(401).json({ message: "unauthorized" });
+  }
 }
 
 export function authorize(roles: string[]) {

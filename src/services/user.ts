@@ -24,14 +24,9 @@ export async function registerUser(email: string, password: string) {
 
 export async function loginUser(email: string, password: string) {
 	const user = await prisma.user.findUnique({ where: { email } });
-    console.log(user)
-	if (!user) throw new Error("user has not been registered");
 
-	const isMatched = await bcrypt.compare(password, user.password);
-	if (!isMatched) throw new Error("invalid password");
-
-	const token = signToken({ id: user.id, role: user.role });
-    console.log(token)
-
-	return { token };
+	if(!user?.password) {
+		throw new Error("password didnt match")
+	}
+	return user;
 }

@@ -26,6 +26,7 @@ model Product {
   name String
   price Float
   quantity   Int      @default(0)
+  image String
 
   supplier   User     @relation(fields: [supplierId], references: [id])
   supplierId Int
